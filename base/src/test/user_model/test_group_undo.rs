@@ -17,7 +17,10 @@ fn groups_changes_into_one_undo_step() {
 
     // A single undo reverts the three changes, in reverse order
     model.undo().unwrap();
-    assert_eq!(model.get_formatted_cell_value(0, 1, 1), Ok("before".to_string()));
+    assert_eq!(
+        model.get_formatted_cell_value(0, 1, 1),
+        Ok("before".to_string())
+    );
     assert_eq!(model.get_formatted_cell_value(0, 2, 1), Ok("".to_string()));
     assert_eq!(model.get_formatted_cell_value(0, 3, 1), Ok("".to_string()));
 
