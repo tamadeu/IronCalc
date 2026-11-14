@@ -21,6 +21,7 @@ mod test_fn_formulatext;
 mod test_focus_on_open;
 mod test_general;
 mod test_grid_lines;
+mod test_group_undo;
 mod test_hidden_columns;
 mod test_keyboard_navigation;
 mod test_language_switch;

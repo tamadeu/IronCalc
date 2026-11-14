@@ -353,6 +353,26 @@ impl<'a> UserModel<'a> {
         Ok(())
     }
 
+    /// Returns the number of changes that can be undone.
+    ///
+    /// See also:
+    /// * [UserModel::group_undo_since]
+    pub fn undo_depth(&self) -> usize {
+        self.history.undo_stack.len()
+    }
+
+    /// Joins every change made since the undo history had `depth` entries
+    /// (as returned by [UserModel::undo_depth]) into a single undo step, so an
+    /// operation made of many small changes is undone and redone at once.
+    /// It does nothing if at most one change was made since then.
+    pub fn group_undo_since(&mut self, depth: usize) {
+        if self.history.undo_stack.len() <= depth + 1 {
+            return;
+        }
+        let grouped = self.history.undo_stack.drain(depth..).flatten().collect();
+        self.history.undo_stack.push(grouped);
+    }
+
     /// Returns true if there are items to be undone
     pub fn can_undo(&self) -> bool {
         !self.history.undo_stack.is_empty()
