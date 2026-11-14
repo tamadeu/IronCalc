@@ -845,34 +845,41 @@ pub(crate) fn parse_formatted_number(
 
     // check if it is a currency in currencies
     for currency in currencies {
+        // A symbol with letters (like "R$") must be quoted in a number format,
+        // otherwise the letters would be read as format tokens.
+        let symbol = if currency.chars().any(|c| c.is_alphanumeric()) {
+            format!("\"{currency}\"")
+        } else {
+            currency.to_string()
+        };
         if let Some(p) = value.strip_prefix(&format!("-{currency}")) {
             let (f, options) = parse_number(p.trim(), decimal_separator, group_separator)?;
             if options.is_scientific {
                 return Ok((f, Some(scientific_format.to_string())));
             }
             if options.decimal_digits > 0 {
-                return Ok((-f, Some(format!("{currency}#,##0.00"))));
+                return Ok((-f, Some(format!("{symbol}#,##0.00"))));
             }
-            return Ok((-f, Some(format!("{currency}#,##0"))));
+            return Ok((-f, Some(format!("{symbol}#,##0"))));
         } else if let Some(p) = value.strip_prefix(currency) {
             let (f, options) = parse_number(p.trim(), decimal_separator, group_separator)?;
             if options.is_scientific {
                 return Ok((f, Some(scientific_format.to_string())));
             }
             if options.decimal_digits > 0 {
-                return Ok((f, Some(format!("{currency}#,##0.00"))));
+                return Ok((f, Some(format!("{symbol}#,##0.00"))));
             }
-            return Ok((f, Some(format!("{currency}#,##0"))));
+            return Ok((f, Some(format!("{symbol}#,##0"))));
         } else if let Some(p) = value.strip_suffix(currency) {
             let (f, options) = parse_number(p.trim(), decimal_separator, group_separator)?;
             if options.is_scientific {
                 return Ok((f, Some(scientific_format.to_string())));
             }
             if options.decimal_digits > 0 {
-                let currency_format = &format!("#,##0.00{currency}");
+                let currency_format = &format!("#,##0.00{symbol}");
                 return Ok((f, Some(currency_format.to_string())));
             }
-            let currency_format = &format!("#,##0{currency}");
+            let currency_format = &format!("#,##0{symbol}");
             return Ok((f, Some(currency_format.to_string())));
         }
     }

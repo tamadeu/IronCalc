@@ -46,6 +46,8 @@ pub fn cldr_to_excel_date_format(cldr_pattern: &str) -> String {
             );
             m.insert("d 'de' MMMM 'de' y", "d \"de\" mmmm \"de\" yyyy");
             // medium here reuses "d MMM y" → already in map above
+            // Portuguese medium date, also with literal "de"
+            m.insert("d 'de' MMM 'de' y", "d \"de\" mmm \"de\" yyyy");
             m.insert("d/M/yy", "d/m/yy");
 
             // Variant without comma before month
