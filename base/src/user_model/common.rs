@@ -125,6 +125,14 @@ fn update_style(old_value: &Style, style_path: &str, value: &str) -> Result<Styl
             }
             style.font.sz = new_size;
         }
+        "font.name" => {
+            if value.trim().is_empty() {
+                return Err("The font name cannot be empty.".to_string());
+            }
+            value.trim().clone_into(&mut style.font.name);
+            // A fonte escolhida à mão deixa de seguir a fonte do tema.
+            style.font.scheme = crate::types::FontScheme::None;
+        }
         "font.size_delta" => {
             // This is a special case, we need to add the value to the current size
             let size_delta: i32 = value

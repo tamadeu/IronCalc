@@ -504,6 +504,31 @@ fn basic_font_size() {
 }
 
 #[test]
+fn font_name() {
+    let mut model = new_empty_user_model();
+    let range = Area {
+        sheet: 0,
+        row: 1,
+        column: 1,
+        width: 1,
+        height: 1,
+    };
+    let before = model.get_cell_style(0, 1, 1).unwrap().font.name;
+
+    model
+        .update_range_style(&range, "font.name", "Georgia")
+        .unwrap();
+    let font = model.get_cell_style(0, 1, 1).unwrap().font;
+    assert_eq!(font.name, "Georgia");
+    assert_eq!(font.scheme, crate::types::FontScheme::None);
+
+    model.undo().unwrap();
+    assert_eq!(model.get_cell_style(0, 1, 1).unwrap().font.name, before);
+
+    assert!(model.update_range_style(&range, "font.name", "  ").is_err());
+}
+
+#[test]
 fn font_size_errors() {
     let mut model = new_empty_user_model();
     let range = Area {
