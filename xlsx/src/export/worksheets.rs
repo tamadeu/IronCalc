@@ -728,9 +728,23 @@ pub(crate) fn get_worksheet_xml(
 
     let hyperlinks_section = get_hyperlinks_section(worksheet);
 
+    let sheet_pr = match &worksheet.color {
+        ironcalc_base::types::Color::Rgb(rgb) => {
+            format!(
+                "<sheetPr><tabColor rgb=\"FF{}\"/></sheetPr>",
+                rgb.trim_start_matches('#').to_ascii_uppercase()
+            )
+        }
+        ironcalc_base::types::Color::Theme(index, tint) => {
+            format!("<sheetPr><tabColor theme=\"{index}\" tint=\"{tint}\"/></sheetPr>")
+        }
+        ironcalc_base::types::Color::None => String::new(),
+    };
+
     format!(
         "{XML_DECLARATION}\
 <worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">\
+  {sheet_pr}\
   <dimension ref=\"{dimension}\"/>\
   <sheetViews>\
     <sheetView workbookViewId=\"0\"{show_grid_lines}{tab_selected}{sheet_view_top_left_cell}>\
