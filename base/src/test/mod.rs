@@ -1,5 +1,6 @@
 mod conditional_formatting;
 mod test_actions;
+mod test_aggregate;
 mod test_arabic_roman;
 mod test_base_decimal;
 mod test_binary_search;
